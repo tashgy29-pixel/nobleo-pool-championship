@@ -770,7 +770,7 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#d69741,#ffe3a2);
   <noscript>Schakel JavaScript in om het toernooi te beheren.</noscript>
   <script>
 // Toernooigegevens en regels
-const KEY='nobleo-pool-2026-v1';const fresh=()=>({players:[].map((name,i)=>({id:"preset"+i,name,group:"",photo:""})),matches:[],ties:{},config:{start:'09:00',end:'18:00',groupRace:1,groupMinutes:15,koMinutes:35,third:true,breakStart:'12:30',breakMinutes:30},video:'',videoChampion:''});let s;try{s=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){s=fresh()}if(s.matches.some(m=>(m.phase.startsWith('H')||m.phase==='F')&&m.aScore!=null&&Math.max(m.aScore,m.bScore)!==2)){s.matches.filter(m=>m.phase!=='G').forEach(m=>{m.aScore=m.bScore=null;delete m.finished});s.video='';s.videoChampion='';s.needsMigration=true}let tab=0;const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const p=id=>s.players.find(x=>x.id===id);const name=id=>esc(p(id)?.name||'Nog onbekend');const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const groups=()=>['A','B'].map(g=>s.players.filter(x=>x.group===g));const gm=()=>s.matches.filter(m=>m.phase==='G');const km=()=>s.matches.filter(m=>m.phase!=='G');const win=m=>m&&m.aScore!=null?(m.aScore>m.bScore?m.a:m.b):null;const lose=m=>win(m)?(win(m)===m.a?m.b:m.a):null;let storageOK=false;function save(){try{localStorage.setItem(KEY,JSON.stringify(s));storageOK=true;window.dispatchEvent(new Event("nobleo-change"));return true}catch(e){storageOK=false;notify('Lokale opslag niet beschikbaar of vol. Download een back-up via Instellingen.','error');return false}}function probeStorage(){try{localStorage.setItem(KEY+'-probe','1');localStorage.removeItem(KEY+'-probe');storageOK=true}catch(e){storageOK=false}}probeStorage();function commit(){let ok=save();render();return ok}function go(i){tab=i;render();let root=$('main');root.classList.remove('enter');void root.offsetWidth;root.classList.add('enter');window.scrollTo(0,0);root.focus({preventScroll:true})}
+const READONLY=!location.pathname.endsWith('/admin.html');const KEY='nobleo-pool-2026-v1';const fresh=()=>({players:[].map((name,i)=>({id:"preset"+i,name,group:"",photo:""})),matches:[],ties:{},config:{start:'09:00',end:'18:00',groupRace:1,groupMinutes:15,koMinutes:35,third:true,breakStart:'12:30',breakMinutes:30},video:'',videoChampion:''});let s;try{s=READONLY?fresh():(JSON.parse(localStorage.getItem(KEY))||fresh())}catch(e){s=fresh()}if(s.matches.some(m=>(m.phase.startsWith('H')||m.phase==='F')&&m.aScore!=null&&Math.max(m.aScore,m.bScore)!==2)){s.matches.filter(m=>m.phase!=='G').forEach(m=>{m.aScore=m.bScore=null;delete m.finished});s.video='';s.videoChampion='';s.needsMigration=true}let tab=0;const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const p=id=>s.players.find(x=>x.id===id);const name=id=>esc(p(id)?.name||'Nog onbekend');const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const groups=()=>['A','B'].map(g=>s.players.filter(x=>x.group===g));const gm=()=>s.matches.filter(m=>m.phase==='G');const km=()=>s.matches.filter(m=>m.phase!=='G');const win=m=>m&&m.aScore!=null?(m.aScore>m.bScore?m.a:m.b):null;const lose=m=>win(m)?(win(m)===m.a?m.b:m.a):null;let storageOK=false;function save(){if(READONLY)return false;try{localStorage.setItem(KEY,JSON.stringify(s));storageOK=true;window.dispatchEvent(new Event("nobleo-change"));return true}catch(e){storageOK=false;notify('Lokale opslag niet beschikbaar of vol. Download een back-up via Instellingen.','error');return false}}function probeStorage(){try{localStorage.setItem(KEY+'-probe','1');localStorage.removeItem(KEY+'-probe');storageOK=true}catch(e){storageOK=false}}if(!READONLY)probeStorage();function commit(){let ok=save();render();return ok}function go(i){tab=i;render();let root=$('main');root.classList.remove('enter');void root.offsetWidth;root.classList.add('enter');window.scrollTo(0,0);root.focus({preventScroll:true})}
 
 function invalidate(){s.matches=[];s.ties={};delete s.rankUpdate;s.video='';s.videoChampion=''}function avatar(x){return x.photo?`<img class="avatar" src="${esc(x.photo)}" alt="">`:`<span class="avatar">${esc(x.name.slice(0,2).toUpperCase())}</span>`}
 
@@ -1135,6 +1135,15 @@ function render() {
   $('moreLinks').innerHTML=[0,1,2,3,4,5,6,8,7].map(i=>navButton(i)).join('');
   $('main').dataset.page=['dashboard','players','groups','matches','ranking','semis','finale','settings','predictions'][tab];
   $('main').innerHTML=[dashboard,players,grouping,scheduleView,leaderboard,knockout,finale,settings,predictionView][tab]();
+  if(READONLY){
+    const main=$('main');
+    main.querySelectorAll('.add-player,.player-actions,.group-add,.group-commands,.reset-panel,.storage-card,.save-tray button,.file-button,.prediction-vote form').forEach(e=>e.remove());
+    const allowed=/^(navigate|showPlayer|openDashboardMatch|toggleMatchDetails|filterSchedule|replayClip|changeHistory)\(/;
+    main.querySelectorAll('[onclick]').forEach(e=>{if(!allowed.test(e.getAttribute('onclick'))) {if(e.closest('.tiebreak')&&e.getAttribute('aria-pressed')==='true'){e.removeAttribute('onclick');e.disabled=true;}else e.remove();}});
+    main.querySelectorAll('form').forEach(e=>e.removeAttribute('onsubmit'));
+    main.querySelectorAll('input,select,textarea').forEach(e=>{if(e.id!=='historyFilter')e.disabled=true;});
+    if(tab===8&&!main.querySelector('.prediction-vote form')){const el=main.querySelector('.prediction-vote');if(el&&!el.querySelector('.readonly-note'))el.insertAdjacentHTML('beforeend','<p class="readonly-note muted">Voorspellingen worden beheerd door de wedstrijdleider.</p>');}
+  }
   if ($('storageStatus')) $('storageStatus').textContent=storageOK
     ? 'Wijzigingen worden lokaal opgeslagen in deze browser.'
     : 'Lokale opslag is momenteel niet beschikbaar. Download een back-up om wijzigingen te bewaren.';
@@ -1193,7 +1202,7 @@ const expandedMatches = new Set();
 let scheduleFilter = 'all';
 function matchStatus(m) {
   if (win(m)) return ['Afgerond','complete','check'];
-  if (startedMatches.has(m)) return ['Bezig','in-progress','clock'];
+  if ((m.liveStarted||startedMatches.has(m))) return ['Bezig','in-progress','clock'];
   return ['Gepland','planned','clock'];
 }
 function statusBadge(m) {
@@ -1220,6 +1229,7 @@ function fighter(m,side,variant='') {
   </div>`;
 }
 function winnerButton(m,side) {
+  if(READONLY)return "";
   return `<button type="button" class="primary duel-button noprint" aria-label="${name(m[side])} wint" onclick="quickWinner(${arg(m.id)},'${side}')">Wint</button>`;
 }
 function scoreboard(m,kind='',withWinnerButtons=false) {
@@ -1243,13 +1253,14 @@ function rackInputs(m,r,folded) {
   return folded?`<details class="manual-racks"><summary>Scores handmatig invoeren</summary>${inputs}</details>`:inputs;
 }
 function matchActions(m) {
+  if(READONLY)return "";
   if (!m.a||!m.b) return '';
   const r=race(m), finished=win(m), matchArg=arg(m.id);
   const presets=m.phase==='F'||m.phase==='H1'||m.phase==='H2';
   const rackButtons=`<div class="rack-presets">${['a','b'].map(side=>`<div role="group" aria-label="Kies een uitslag voor ${name(m[side])}"><strong>${name(m[side])} wint</strong><div>${[1,0].map(loser=>`<button class="primary" aria-label="${name(m[side])} wint met 2–${loser}" onclick="score(${matchArg},${side==='a'?2:loser},${side==='b'?2:loser})">2–${loser}</button>`).join('')}</div></div>`).join('')}</div>`;
   const singles=`<div class="score-choices"><button class="button ${finished?'':'primary'}" onclick="score(${matchArg},1,0)">${name(m.a)} wint</button><button class="button ${finished?'':'primary'}" onclick="score(${matchArg},0,1)">${name(m.b)} wint</button></div>`;
   return `<div class="match-actions noprint">
-    ${!finished&&!startedMatches.has(m)?`<button data-start class="text-button" onclick="startMatch(${matchArg})">${icon('clock')} Start wedstrijd</button>`:''}
+    ${!finished&&!(m.liveStarted||startedMatches.has(m))?`<button data-start class="text-button" onclick="startMatch(${matchArg})">${icon('clock')} Start wedstrijd</button>`:''}
     ${r===1?finished?singles:'':`${presets?rackButtons:''}${rackInputs(m,r,presets)}`}
     ${finished?`<button class="text-button danger-text" onclick="clearScore(${matchArg})">Uitslag wissen</button>`:''}
   </div>`;
@@ -1595,10 +1606,7 @@ function predictionView() {
 $('menuBrand').innerHTML=brandLogo();
 if(s.needsMigration){delete s.needsMigration;delete s.rankUpdate;sync();save();notify('Oude knock-outscores gewist wegens nieuw wedstrijdformat.')}
 render();
-
-  
+window.nobleoSnapshot=()=>({version:16,state:s});
+window.nobleoReceive=data=>{if(!READONLY||data?.version!==16||!Array.isArray(data.state?.players)||!Array.isArray(data.state?.matches)||!data.state.config)return false;const before=champ();s=data.state;render();const after=champ();if(after&&after!==before&&window.nobleoReceivedOnce){const f=s.matches.find(m=>m.phase==='F');if(f)showVictory(f);}window.nobleoReceivedOnce=true;return true;};
   </script>
-<script>
-window.nobleoSnapshot=()=>({players:s.players.map(x=>({id:x.id,name:x.name,group:x.group})),matches:plan().arr.map(({m,start,end})=>({id:m.id,phase:phase(m),a:m.a||null,b:m.b||null,aScore:m.aScore??null,bScore:m.bScore??null,breaker:m.breaker||null,started:!!m.liveStarted,start:clock(start),end:clock(end)})),groups:['A','B'].map(g=>({g,...standings(g)})),podium:podium(),groupRace:s.config.groupRace});
-</script><script type="module" src="admin-sync.js"></script></body>
-</html>
+<style>#cloud-bar{position:relative;z-index:20;background:#122338;color:white;padding:8px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#cloud-bar form{display:flex;gap:8px;flex-wrap:wrap}#cloud-bar form[hidden]{display:none}#cloud-bar input{width:180px;max-width:100%}#cloud-bar a{color:#e4c678}#cloud-bar span{font-size:14px}#cloud-bar button{min-height:36px}body{overflow-x:hidden}</style><script type="module" src="cloud-v16.js"></script></body></html>
