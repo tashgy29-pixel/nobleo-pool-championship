@@ -6,6 +6,19 @@
       ".read": true,
       ".write": "auth != null && auth.uid === 'sAKDeyzk99Qsv1oh3glAUEwFwwl1'",
       ".validate": "newData.hasChildren(['updated','payload']) && newData.child('updated').isNumber() && newData.child('payload').isString() && newData.child('payload').val().length <= 4500000"
+    },
+    "poll": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'sAKDeyzk99Qsv1oh3glAUEwFwwl1'",
+      "control": {
+        ".validate": "newData.hasChild('open') && newData.child('open').isBoolean()"
+      },
+      "votes": {
+        "$voter": {
+          ".write": "root.child('poll/control/open').val() === true && $voter.matches(/^[a-f0-9-]{36}$/) && newData.isString() && root.child('poll/control/candidates').child(newData.val()).val() === true",
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        }
+      }
     }
   }
 }
