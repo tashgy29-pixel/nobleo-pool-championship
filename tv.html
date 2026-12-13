@@ -745,7 +745,7 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#d69741,#ffe3a2);
 
   </style>
 </head>
-<body>
+<body><section id="cloud-bar"><strong>NOBLEO LIVE · V19</strong><span id="cloud-status">Firebase laden…</span><span id="cloud-poll"></span><button id="viewer-full" hidden>Fullscreen</button><button id="cloud-retry" onclick="location.reload()">Opnieuw laden</button></section>
   <a class="skip" href="#main">Naar inhoud</a>
   <div class="app">
     <header class="topbar">
@@ -1592,4 +1592,4 @@ render();
 window.nobleoSnapshot=()=>({version:16,state:s});
 window.nobleoReceive=data=>{if(!READONLY||data?.version!==16||!Array.isArray(data.state?.players)||!Array.isArray(data.state?.matches)||!data.state.config)return false;const before=champ();s=data.state;render();const after=champ();if(after&&after!==before&&window.nobleoReceivedOnce){const f=s.matches.find(m=>m.phase==='F');if(f)showVictory(f);}window.nobleoReceivedOnce=true;return true;};
   </script>
-<style>#cloud-bar{position:relative;z-index:20;background:#122338;color:white;padding:8px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#cloud-bar form{display:flex;gap:8px;flex-wrap:wrap}#cloud-bar form[hidden]{display:none}#cloud-bar input{width:180px;max-width:100%}#cloud-bar a{color:#e4c678}#cloud-bar span{font-size:14px}#cloud-bar button{min-height:36px}body{overflow-x:hidden}</style><script type="module" src="cloud-v17.js"></script></body></html>
+<style>#cloud-bar{position:sticky;top:0;z-index:1000;background:#122338;color:white;padding:8px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#cloud-bar form{display:flex;gap:8px;flex-wrap:wrap}#cloud-bar form[hidden]{display:none}#cloud-bar input{width:180px;max-width:100%}#cloud-bar a{color:#e4c678}#cloud-bar span{font-size:14px}#cloud-bar button{min-height:36px}body{overflow-x:hidden}</style><script>window.poolVote=window.poolControl=()=>alert('Firebase is nog niet beschikbaar.');(async()=>{for(let i=0;i<3;i++){try{await import('./cloud-v19.js?build=19&attempt='+i);return}catch(e){document.getElementById('cloud-status').textContent='Firebase laden mislukt ('+(i+1)+'/3): '+e.message;await new Promise(r=>setTimeout(r,2000*(i+1)))}}})()</script></body></html>
