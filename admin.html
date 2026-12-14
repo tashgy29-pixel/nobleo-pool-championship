@@ -484,6 +484,8 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#d69741,#ffe3a2);
 .rank-2 { background:#c6d9ed; color:#14283d }
 .rank-3 { background:#daa98b; color:#321a12 }
 .rank-up,.qual { background:#113d3d; color:#b6f8da }
+.ranking-table tbody tr.qual > th,.ranking-table tbody tr.qual > td { background:#113d3d; color:#b6f8da }
+.ranking-table tbody tr.qual > td:last-child { color:#ffe3a2 }
 .rank-down { background:#542937; color:#ffd1d8 }
 .tiebreak { margin-top:14px; margin-bottom:0 }
 .tiebreak p { margin:6px 0 }
@@ -1495,7 +1497,7 @@ function ranking(g,qualifiersOnly=false) {
 function leaderboard() {
   const legend='GS gespeeld · W gewonnen · V verloren · RV racks voor · RT racks tegen · +/– saldo · P punten';
   return `${heading(4,'De top twee van elke groep plaatst zich voor de halve finales.')}
-    <div class="standings-stack">${ranking('A',true)}${ranking('B',true)}</div><p class="table-legend">${legend}</p>`;
+    <div class="standings-stack">${ranking('A')}${ranking('B')}</div><p class="table-legend">${legend}</p>`;
 }
 function knockout() {
   const {arr}=plan();
