@@ -1607,14 +1607,14 @@ function predictionView(){
  const rows=ids.map(id=>[id,votes.filter(x=>x===id).length]).sort((a,b)=>b[1]-a[1]);
  return `${heading(8,'Wie wordt kampioen? Stem zonder je naam op te geven.')}
  <div class="prediction-stadium"><section class="card prediction-vote">${panelHeading('cup','Voorspel de kampioen')}
- <p class="notice">${groupDone()?'Stemming gesloten · groepsfase afgerond':open?'Stemming geopend':'Stemming gesloten'}</p><p id="poll-message" role="status">${own&&p(own)?'Jouw stem: '+name(own):''}</p>
- ${admin?`<div class="group-commands"><button onclick="poolControl('open')" ${groupDone()?'disabled':''}>Stemming openen</button><button onclick="poolControl('close')">Sluiten</button><button onclick="poolControl('reset')">Stemmen resetten</button></div>`:''}
+ <p class="notice">${groupDone()?'Stemming gesloten · groepsfase afgerond':open?'Stemming geopend':'Stemming wordt voorbereid'}</p><p id="poll-message" role="status">${own&&p(own)?'Jouw stem: '+name(own):''}</p>
+ ${admin?`<div class="group-commands"><span>Stemming opent automatisch en sluit na de groepsfase.</span><button onclick="poolControl('reset')">Stemmen resetten</button></div>`:''}
  ${open&&canVote?`<form data-public-vote onsubmit="event.preventDefault();poolVote(new FormData(this).get('pick'))"><fieldset class="candidates"><legend>Kies jouw favoriet</legend><div class="vote-grid">${ids.map(id=>`<label class="candidate">${avatar(p(id))}<span>${name(id)}</span><input type="radio" name="pick" value="${esc(id)}" ${own===id?'checked':''} required></label>`).join('')}</div></fieldset><button class="primary">Stem opslaan</button></form>`:''}
  </section><section class="card prediction-totals">${panelHeading('chart','Favorieten',countBadge(total))}<ol>${rows.map(([id,n])=>`<li>${avatar(p(id))}<div><strong>${name(id)}</strong>${progress(n,total||1,'Stemmen')}</div><span>${n} stemmen · ${total?Math.round(n/total*100):0}%</span></li>`).join('')}</ol></section></div>`;
 }
 window.poolGroupDone=()=>groupDone();
 window.poolRefresh=()=>{if(tab===8)render()};
-window.poolCandidates=()=>Object.fromEntries(s.players.filter(x=>x.group==='A'||x.group==='B').map(x=>[x.id,true]));
+window.poolCandidates=()=>Object.fromEntries(s.players.map(x=>[x.id,true]));
 
 $('menuBrand').innerHTML=brandLogo();
 if(s.needsMigration){delete s.needsMigration;delete s.rankUpdate;sync();save();notify('Oude knock-outscores gewist wegens nieuw wedstrijdformat.')}
@@ -1623,4 +1623,4 @@ window.nobleoSnapshot=()=>({version:16,state:{...s,players:s.players.map(({exper
 resumeDraw();
 window.nobleoReceive=data=>{if(!READONLY||data?.version!==16||!Array.isArray(data.state?.players)||!Array.isArray(data.state?.matches)||!data.state.config)return false;const before=champ();const oldDraw=s.drawState; s=data.state;if(s.drawState&&(!oldDraw||oldDraw.id!==s.drawState.id||oldDraw.pending?.start!==s.drawState.pending?.start||oldDraw.last?.id!==s.drawState.last?.id))tab=2;render();const after=champ();if(after&&after!==before&&window.nobleoReceivedOnce){const f=s.matches.find(m=>m.phase==='F');if(f)celebrate();}window.nobleoReceivedOnce=true;return true;};
   </script>
-<style>#cloud-bar{position:sticky;top:0;z-index:1000;background:#122338;color:white;padding:8px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#cloud-bar form{display:flex;gap:8px;flex-wrap:wrap}#cloud-bar form[hidden]{display:none}#cloud-bar input{width:180px;max-width:100%}#cloud-bar a{color:#e4c678}#cloud-bar span{font-size:14px}#cloud-bar button{min-height:36px}body{overflow-x:hidden}</style><script>window.poolVote=window.poolControl=()=>alert('Firebase is nog niet beschikbaar.');(async()=>{for(let i=0;i<3;i++){try{await import('./cloud-v19.js?build=20poll2&attempt='+i);return}catch(e){document.getElementById('cloud-status').textContent='Firebase laden mislukt ('+(i+1)+'/3): '+e.message;await new Promise(r=>setTimeout(r,2000*(i+1)))}}})()</script></body></html>
+<style>#cloud-bar{position:sticky;top:0;z-index:1000;background:#122338;color:white;padding:8px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#cloud-bar form{display:flex;gap:8px;flex-wrap:wrap}#cloud-bar form[hidden]{display:none}#cloud-bar input{width:180px;max-width:100%}#cloud-bar a{color:#e4c678}#cloud-bar span{font-size:14px}#cloud-bar button{min-height:36px}body{overflow-x:hidden}</style><script>window.poolVote=window.poolControl=()=>alert('Firebase is nog niet beschikbaar.');(async()=>{for(let i=0;i<3;i++){try{await import('./cloud-v19.js?build=20pollauto1&attempt='+i);return}catch(e){document.getElementById('cloud-status').textContent='Firebase laden mislukt ('+(i+1)+'/3): '+e.message;await new Promise(r=>setTimeout(r,2000*(i+1)))}}})()</script></body></html>
