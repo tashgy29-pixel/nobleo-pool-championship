@@ -746,7 +746,7 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#d69741,#ffe3a2);
 }
 
   </style>
-</head>
+<style>.experience-field{display:grid;gap:6px;padding:12px 14px;border-top:1px solid #34516b;color:#ffda91}.experience-field select{width:100%}.draw-panel{text-align:center;margin:16px 0;padding:20px}.draw-wheel-wrap{position:relative;width:min(100%,420px);margin:24px auto;container-type:inline-size}.draw-wheel{position:relative;aspect-ratio:1;border:6px solid #e4c678;border-radius:50%;box-shadow:0 0 24px #0006;display:grid;place-items:center}.draw-wheel span{position:absolute;left:50%;top:50%;width:30%;margin-left:-15%;margin-top:-.6em;text-align:center;font-size:clamp(10px,3cqw,15px);font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:white}.draw-wheel b{z-index:1;border:3px solid #e4c678;border-radius:50%;background:#10263b;padding:15px 8px;color:#ffda91;font-size:12px}.draw-pointer{position:absolute;z-index:2;left:calc(50% - 13px);top:-9px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:30px solid #ffda91}.draw-result{display:flex;align-items:center;justify-content:center;gap:10px;margin:15px;color:#ffda91;font-weight:bold}.draw-result .avatar{width:48px;height:48px}@keyframes drawSpin{from{transform:rotate(0deg)}to{transform:rotate(var(--target))}}</style></head>
 <body><section id="cloud-bar"><strong>NOBLEO ADMIN · V19</strong><span id="cloud-status">Firebase laden…</span><span id="cloud-poll"></span><span id="cloud-user">Inlogstatus onbekend</span><span id="cloud-auto">Auto-sync: inactief</span><form id="cloud-login" hidden><input type="email" placeholder="Admin e-mail" required><input type="password" placeholder="Wachtwoord" required><button>Inloggen</button></form><button id="cloud-publish" disabled>Synchroniseer / publiceer</button><button id="cloud-download" disabled>Online back-up</button><button id="cloud-logout" disabled>Uitloggen</button><a href="tv.html">TV</a><a href="live.html">Live</a><button id="cloud-retry" onclick="location.reload()">Opnieuw laden</button></section>
   <a class="skip" href="#main">Naar inhoud</a>
   <div class="app">
@@ -774,10 +774,10 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#d69741,#ffe3a2);
 // Toernooigegevens en regels
 const READONLY=!location.pathname.endsWith('/admin.html');const KEY='nobleo-pool-2026-v1';const fresh=()=>({players:[].map((name,i)=>({id:"preset"+i,name,group:"",photo:""})),matches:[],ties:{},config:{start:'09:00',end:'18:00',groupRace:1,groupMinutes:15,koMinutes:35,third:true,breakStart:'12:30',breakMinutes:30},video:'',videoChampion:''});let s;try{s=READONLY?fresh():(JSON.parse(localStorage.getItem(KEY))||fresh())}catch(e){s=fresh()}if(s.matches.some(m=>(m.phase.startsWith('H')||m.phase==='F')&&m.aScore!=null&&Math.max(m.aScore,m.bScore)!==2)){s.matches.filter(m=>m.phase!=='G').forEach(m=>{m.aScore=m.bScore=null;delete m.finished});s.video='';s.videoChampion='';s.needsMigration=true}let tab=0;const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const p=id=>s.players.find(x=>x.id===id);const name=id=>esc(p(id)?.name||'Nog onbekend');const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const groups=()=>['A','B'].map(g=>s.players.filter(x=>x.group===g));const gm=()=>s.matches.filter(m=>m.phase==='G');const km=()=>s.matches.filter(m=>m.phase!=='G');const win=m=>m&&m.aScore!=null?(m.aScore>m.bScore?m.a:m.b):null;const lose=m=>win(m)?(win(m)===m.a?m.b:m.a):null;let storageOK=false;function save(){if(READONLY)return false;try{localStorage.setItem(KEY,JSON.stringify(s));storageOK=true;window.dispatchEvent(new Event("nobleo-change"));return true}catch(e){storageOK=false;notify('Lokale opslag niet beschikbaar of vol. Download een back-up via Instellingen.','error');return false}}function probeStorage(){try{localStorage.setItem(KEY+'-probe','1');localStorage.removeItem(KEY+'-probe');storageOK=true}catch(e){storageOK=false}}if(!READONLY)probeStorage();function commit(){let ok=save();render();return ok}function go(i){tab=i;render();let root=$('main');root.classList.remove('enter');void root.offsetWidth;root.classList.add('enter');window.scrollTo(0,0);root.focus({preventScroll:true})}
 
-function invalidate(){s.matches=[];s.ties={};delete s.rankUpdate;s.video='';s.videoChampion=''}function avatar(x){return x.photo?`<img class="avatar" src="${esc(x.photo)}" alt="">`:`<span class="avatar">${esc(x.name.slice(0,2).toUpperCase())}</span>`}
+function invalidate(){delete s.drawState;s.matches=[];s.ties={};delete s.rankUpdate;s.video='';s.videoChampion=''}function avatar(x){return x.photo?`<img class="avatar" src="${esc(x.photo)}" alt="">`:`<span class="avatar">${esc(x.name.slice(0,2).toUpperCase())}</span>`}
 
 function rename(id){let x=p(id);if(!x)return;dialog('Speler wijzigen','Pas de naam aan. Uitslagen blijven behouden.',v=>{let n=v.trim();if(!n)return 'Vul een naam in.';if(s.players.some(y=>y.id!==id&&y.name.toLowerCase()===n.toLowerCase()))return 'Naam bestaat al.';x.name=n;commit()},'Opslaan',x.name)}
-function removePlayer(id){let x=p(id);if(!x)return;dialog('Speler verwijderen',x.name+' verwijderen? '+(s.matches.length?'Het wedstrijdschema en alle uitslagen worden ook gewist.':''),()=>{invalidate();s.players=s.players.filter(y=>y.id!==id);commit()},'Verwijderen')}
+function removePlayer(id){if(drawActive())return notify("Voltooi of annuleer eerst de loting.","error");let x=p(id);if(!x)return;dialog('Speler verwijderen',x.name+' verwijderen? '+(s.matches.length?'Het wedstrijdschema en alle uitslagen worden ook gewist.':''),()=>{invalidate();s.players=s.players.filter(y=>y.id!==id);commit()},'Verwijderen')}
 
 function media(id,input,isVideo=false){let f=input.files[0];if(!f)return;if(f.size>(isVideo?2500000:12000000))return notify(isVideo?'Kies een korte video kleiner dan 2,5 MB.':'Foto maximaal 12 MB.','error');let reader=new FileReader();reader.onerror=()=>notify('Het bestand kan niet worden gelezen.','error');reader.onload=()=>{if(isVideo){let old=s.video,oc=s.videoChampion;s.video=reader.result;s.videoChampion=champ();if(!save()){s.video=old;s.videoChampion=oc}render()}else{let im=new Image();im.onerror=()=>notify('Kies een afbeelding die je browser kan openen.','error');im.onload=()=>{if(!p(id))return;let c=document.createElement('canvas');let k=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let old=p(id).photo;p(id).photo=c.toDataURL('image/jpeg',.78);if(!save())p(id).photo=old;else notify('Spelersfoto opgeslagen');render()};im.src=reader.result}};reader.readAsDataURL(f)}
 
@@ -825,18 +825,28 @@ function guard(action) {
   if (!s.matches.length) return action();
   dialog('Wedstrijdschema vervangen','Deze wijziging wist het wedstrijdschema en alle uitslagen.',action,'Doorgaan');
 }
-function assign(g) {
+function assign(g) {if(drawActive())return notify("Voltooi of annuleer eerst de loting.","error");
   const x=p($('pick'+g).value);
   if (!x || x.group) return;
   guard(()=>{invalidate();x.group=g;commit()});
 }
-function unassign(id) {
+function unassign(id) {if(drawActive())return notify("Voltooi of annuleer eerst de loting.","error");
   guard(()=>{invalidate();p(id).group='';commit()});
 }
-function draw() {
-  guard(()=>{invalidate();shuffle(s.players).forEach((x,i)=>x.group=i%2?'B':'A');commit()});
-}
+const experienceLevels=['Gevorderd','Gemiddeld','Beginner'];
+function experienceOK(){return s.players.length===11&&experienceLevels.every((v,i)=>s.players.filter(x=>x.experience===v).length===[4,4,3][i]);}
+function experienceSummary(){return READONLY?'':`<p class="notice">Speelervaring: ${experienceLevels.map((v,i)=>`${v} ${s.players.filter(x=>x.experience===v).length}/${[4,4,3][i]}`).join(' · ')}${experienceOK()?' · Gereed voor loting':' · Verdeling nog niet compleet'}</p>`;}
+function experienceField(x){return READONLY?'':`<label class="experience-field">Speelervaring<select aria-label="Speelervaring ${name(x.id)}" onchange="setExperience(${arg(x.id)},this.value)" ${drawActive()?'disabled':''}><option value="">Kies ervaring</option>${experienceLevels.map(v=>`<option ${x.experience===v?'selected':''}>${v}</option>`).join('')}</select></label>`;}
+function setExperience(id,v){if(READONLY||drawActive()||!p(id)||!['',...experienceLevels].includes(v))return;p(id).experience=v;commit();}
+function drawActive(){return !!s.drawState&&!s.drawState.done;}
+function draw(){if(READONLY||drawActive())return;if(!experienceOK())return notify('Kies eerst 4 gevorderden, 4 gemiddelden en 3 beginners bij Spelers.','error');guard(()=>{invalidate();s.players.forEach(x=>x.group='');s.drawState={id:uid(),done:false,remaining:shuffle(s.players.map(x=>x.id)),last:null};commit();});}
+function spinDraw(){if(READONLY||!drawActive()||s.drawState.pending)return;if(!experienceOK())return notify('Controleer de speelervaring.','error');const d=s.drawState, id=d.remaining[Math.floor(Math.random()*d.remaining.length)], x=p(id);const caps={A:[2,2,1],B:[2,2,2]},i=experienceLevels.indexOf(x.experience);const eligible=['A','B'].filter(g=>s.players.filter(y=>y.group===g&&y.experience===x.experience).length<caps[g][i]);if(!eligible.length)return notify('Geen geldige groepsplaats.','error');d.pending={id,group:eligible[Math.floor(Math.random()*eligible.length)],start:Date.now(),duration:5000};commit();resumeDraw();}
+let drawTimer;
+function resumeDraw(){clearTimeout(drawTimer);if(READONLY||!drawActive()||!s.drawState.pending)return;const d=s.drawState, pending=d.pending;drawTimer=setTimeout(()=>{if(s.drawState!==d||d.pending!==pending)return;const x=p(pending.id);if(!x)return;x.group=pending.group;d.remaining=d.remaining.filter(id=>id!==x.id);d.last={id:x.id,group:x.group};delete d.pending;d.done=!d.remaining.length;commit();},Math.max(0,pending.start+pending.duration-Date.now()));}
+function cancelDraw(){if(READONLY||!drawActive())return;if(!confirm('Loting afbreken en groepsindeling wissen?'))return;clearTimeout(drawTimer);delete s.drawState;s.players.forEach(x=>x.group='');commit();}
+function wheelPanel(){const d=s.drawState;if(!d)return '';const ids=d.remaining, pending=d.pending;const colors=['#234d70','#34678b','#b58a43','#1b3958','#487d9d','#806536'];const step=360/Math.max(1,ids.length);const segments=ids.map((id,i)=>`${colors[i%colors.length]} ${i*step}deg ${(i+1)*step}deg`).join(',');const target=pending?360*6-(ids.indexOf(pending.id)+.5)*step:0;const elapsed=pending?Math.max(0,Date.now()-pending.start):0;return `<section class="card draw-panel"><h2>De grote groepsloting</h2><p>${ids.length} spelers te loten</p>${ids.length?`<div class="draw-wheel-wrap"><div class="draw-pointer"></div><div class="draw-wheel" style="background:conic-gradient(${segments});${pending?`--target:${target}deg;animation:drawSpin ${pending.duration}ms cubic-bezier(.12,.65,.15,1) ${-Math.min(elapsed,pending.duration)}ms both;`:''}">${ids.map((id,i)=>`<span style="transform:rotate(${(i+.5)*step}deg) translateY(-36cqw) rotate(90deg)">${name(id)}</span>`).join('')}<b>NOBLEO</b></div></div>`:''}<div class="draw-result" role="status">${pending?'Het wiel draait…':d.last?`${avatar(p(d.last.id))} ${name(d.last.id)} → Groep ${d.last.group}`:'Klaar voor de eerste draai'}${d.done?' · Loting voltooid':''}</div>${!READONLY&&!d.done?`<button class="primary" onclick="spinDraw()" ${pending?'disabled':''}>Draai het wiel</button> <button onclick="cancelDraw()">Loting afbreken</button>`:''}</section>`;}
 function generate() {
+ if(drawActive())return notify("Voltooi eerst de loting.","error");
   const [a,b]=groups();
   if (a.length<2||b.length<2) return notify('Deel minimaal twee spelers per groep in.','error');
   const create=()=>guard(()=>generateSchedule(a,b));
@@ -929,7 +939,7 @@ function notify(message,type='success') {
 }
 
 const arg = value => esc(JSON.stringify(value));
-function addPool() {
+function addPool() {if(drawActive())return notify("Voltooi of annuleer eerst de loting.","error");
   const field=$('poolname'), n=field.value.trim();
   if (!n) return notify('Vul een naam in.','error');
   if (s.players.some(x=>x.name.toLowerCase()===n.toLowerCase())) return notify('Deze naam bestaat al.','error');
@@ -1350,11 +1360,11 @@ function players() {
     <div class="roster-toolbar"><h2>Deelnemers ${countBadge(s.players.length)}</h2>
       <form class="add-player" onsubmit="event.preventDefault();addPool()"><label class="sr-only" for="poolname">Nieuwe speler</label><input id="poolname" placeholder="Naam speler" required><button class="primary">${icon('plus')} Toevoegen</button></form>
     </div>
-    ${s.players.length?`<div class="player-grid">${s.players.map((x,index)=>`<article class="roster-player" data-player-color="${index%4}">
+    ${experienceSummary()}${s.players.length?`<div class="player-grid">${s.players.map((x,index)=>`<article class="roster-player" data-player-color="${index%4}">
       <button class="player-portrait" data-player-details="${esc(x.id)}" onclick="showPlayer(${arg(x.id)})" aria-label="Statistieken van ${name(x.id)}">
         ${avatar(x)}<strong>${name(x.id)}</strong>${groupBadge(x.group)}<span class="player-link">${icon('chevron')}</span>
       </button>
-      ${playerStats(x.id,stats,bestComeback)}
+      ${playerStats(x.id,stats,bestComeback)}${experienceField(x)}
       <footer class="player-actions">
         <label class="button file-button" title="${x.photo?'Foto vervangen':'Foto toevoegen'}">${icon('camera')} Foto<input type="file" aria-label="Foto voor ${name(x.id)}" accept="image/*" onchange="media(${arg(x.id)},this)"></label>
         <button class="icon-button" onclick="rename(${arg(x.id)})" aria-label="${name(x.id)} wijzigen" title="Naam wijzigen">${icon('edit')}</button>
@@ -1448,10 +1458,10 @@ function groupPicker(g) {
 function grouping() {
   const free=s.players.filter(x=>!x.group);
   return `${heading(2,'Deel spelers in. Spelers zonder groep spelen niet mee.')}
-    <div class="group-workspace">
+    ${wheelPanel()}<div class="group-workspace">
       ${groupPicker('A')}${groupPicker('B')}
       <aside class="card group-desk">${panelHeading('calendar','Toernooischema')}
-        <div class="group-commands">${s.players.length?`<button onclick="draw()">${icon('shuffle')} Groepen loten</button>`:''}<button class="primary" onclick="generate()">${icon('calendar')} Schema genereren</button></div>
+        <div class="group-commands">${s.players.length?`<button onclick="draw()" ${drawActive()?'disabled':''}>${icon('shuffle')} Groepen loten</button>`:''}<button class="primary" onclick="generate()" ${drawActive()?'disabled':''}>${icon('calendar')} Schema genereren</button></div>
         <div class="unassigned"><h3>Niet ingedeeld ${countBadge(free.length)}</h3>
           ${free.length?`<ul>${free.map(x=>`<li>${avatar(x)}<span>${name(x.id)}</span></li>`).join('')}</ul>`:'<p class="muted">Iedere speler is ingedeeld.</p>'}</div>
       </aside>
@@ -1603,7 +1613,8 @@ window.poolCandidates=()=>Object.fromEntries(s.players.filter(x=>x.group==='A'||
 $('menuBrand').innerHTML=brandLogo();
 if(s.needsMigration){delete s.needsMigration;delete s.rankUpdate;sync();save();notify('Oude knock-outscores gewist wegens nieuw wedstrijdformat.')}
 render();
-window.nobleoSnapshot=()=>({version:16,state:s});
-window.nobleoReceive=data=>{if(!READONLY||data?.version!==16||!Array.isArray(data.state?.players)||!Array.isArray(data.state?.matches)||!data.state.config)return false;const before=champ();s=data.state;render();const after=champ();if(after&&after!==before&&window.nobleoReceivedOnce){const f=s.matches.find(m=>m.phase==='F');if(f)showVictory(f);}window.nobleoReceivedOnce=true;return true;};
+window.nobleoSnapshot=()=>({version:16,state:{...s,players:s.players.map(({experience,...publicPlayer})=>publicPlayer)}});
+resumeDraw();
+window.nobleoReceive=data=>{if(!READONLY||data?.version!==16||!Array.isArray(data.state?.players)||!Array.isArray(data.state?.matches)||!data.state.config)return false;const before=champ();const oldDraw=s.drawState; s=data.state;if(s.drawState&&(!oldDraw||oldDraw.id!==s.drawState.id||oldDraw.pending?.start!==s.drawState.pending?.start||oldDraw.last?.id!==s.drawState.last?.id))tab=2;render();const after=champ();if(after&&after!==before&&window.nobleoReceivedOnce){const f=s.matches.find(m=>m.phase==='F');if(f)showVictory(f);}window.nobleoReceivedOnce=true;return true;};
   </script>
 <style>#cloud-bar{position:sticky;top:0;z-index:1000;background:#122338;color:white;padding:8px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#cloud-bar form{display:flex;gap:8px;flex-wrap:wrap}#cloud-bar form[hidden]{display:none}#cloud-bar input{width:180px;max-width:100%}#cloud-bar a{color:#e4c678}#cloud-bar span{font-size:14px}#cloud-bar button{min-height:36px}body{overflow-x:hidden}</style><script>window.poolVote=window.poolControl=()=>alert('Firebase is nog niet beschikbaar.');(async()=>{for(let i=0;i<3;i++){try{await import('./cloud-v19.js?build=19&attempt='+i);return}catch(e){document.getElementById('cloud-status').textContent='Firebase laden mislukt ('+(i+1)+'/3): '+e.message;await new Promise(r=>setTimeout(r,2000*(i+1)))}}})()</script></body></html>
