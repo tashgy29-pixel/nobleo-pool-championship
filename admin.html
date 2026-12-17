@@ -1187,6 +1187,8 @@ function openDashboardMatch(id) {
 function queueOrder(arr){return arr.filter(x=>!win(x.m)).sort((a,b)=>{const tier=m=>m.phase==='G'?0:m.phase.startsWith('H')?1:2;return tier(a.m)-tier(b.m)||Number(!!b.m.liveStarted)-Number(!!a.m.liveStarted)||Number(!a.m.a||!a.m.b)-Number(!b.m.a||!b.m.b)||Number(!!a.m.deferredAt)-Number(!!b.m.deferredAt)||(a.m.deferredAt&&b.m.deferredAt?a.m.deferredAt-b.m.deferredAt:0);});}
 function canDefer(m){if(!m||win(m)||!m.a||!m.b||m.liveStarted||m.deferredAt)return false;const tier=x=>x.phase==='G'?0:x.phase.startsWith('H')?1:2;return s.matches.some(x=>x!==m&&tier(x)===tier(m)&&x.a&&x.b&&!win(x)&&!x.deferredAt&&!x.liveStarted);}
 function deferMatch(id){if(READONLY)return;const m=s.matches.find(x=>x.id===id);if(!canDefer(m))return; m.deferredAt=Date.now();dashboardMatch=null;commit();notify('Wedstrijd uitgesteld; oorspronkelijke tijd behouden.');}
+function deferredMatches(){return s.matches.filter(m=>m.deferredAt&&!win(m)&&!m.liveStarted).sort((a,b)=>b.deferredAt-a.deferredAt);}
+function undoLastSkip(){if(READONLY)return;const m=deferredMatches()[0];if(m)restoreMatch(m.id);}
 function restoreMatch(id){if(READONLY)return;const m=s.matches.find(x=>x.id===id);if(!m||win(m)||!m.deferredAt)return;delete m.deferredAt;dashboardMatch=null;commit();notify('Wedstrijd terug in de wachtrij.');}
 function planningMinute(date){const parts=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date);return Number(parts.find(x=>x.type==='hour').value)*60+Number(parts.find(x=>x.type==='minute').value);}
 function planningState(now=new Date()){
@@ -1220,7 +1222,7 @@ function dashboard() {
     <div class="stage-feature">
       ${featured ? match(featured.m,clock(featured.start),selected&&selected!==next?'feature selected-feature':'feature') : `<section class="feature feature-idle">${emptyState(total?'cup':'calendar',total?'Alle wedstrijden afgerond':'Volgende wedstrijd',total?'Het eindpodium staat vast.':'De volgende wedstrijd verschijnt zodra het schema is aangemaakt.',`<button class="primary" onclick="navigate(${total?6:2})">${total?'Bekijk eindpodium':'Naar groepen'} ${icon('arrow')}</button>`)}</section>`}
       ${!READONLY&&featured&&canDefer(featured.m)?`<button class="button" onclick="deferMatch(${arg(featured.m.id)})">Wedstrijd overslaan</button>`:''}
-      ${!READONLY&&featured?.m.deferredAt?`<button class="button" onclick="restoreMatch(${arg(featured.m.id)})">Uitstel ongedaan maken</button>`:''}
+      ${!READONLY?`<button class="button" onclick="undoLastSkip()" ${deferredMatches().length?'':'disabled'}>Laatste skip ongedaan maken</button><div style="margin:8px 0;color:#ffda91">Uitgestelde wedstrijden: ${deferredMatches().length}</div>`:''}
       ${selected&&selected!==next?`<button class="stage-reset" onclick="openDashboardMatch(null)">${icon('back')} Naar volgende wedstrijd</button>`:''}
     </div>
     <div class="stage-tally">${READONLY?(dashboardSchedule(open.filter(({m})=>m.a&&m.b))||'<section class="card">Geen geplande wedstrijden</section>'):tally.map(([key,value,label,target])=>`<button class="event-counter" onclick="navigate(${target})">${icon(key)}<span><strong>${value}</strong><small>${label}</small></span>${icon('chevron')}</button>`).join('')}</div>
